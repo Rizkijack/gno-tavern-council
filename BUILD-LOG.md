@@ -153,3 +153,66 @@ escalation path: `MustCreateProposal`, `MustVoteOnProposalSimple`,
 - No demo video.
 - Not deployed to mainnet; needs the GNOT grant from the final batch
   (cutoff 2026-12-16 01:00 UTC) or self-funded.
+
+---
+
+# hall2 — solvency, delay, and a revocable guardian
+
+Third Hall generation, deployed 2026-12-15, closing the accounting gap that the
+deployed `hall` shows in its live state.
+
+| item | value |
+|---|---|
+| package path | `gno.land/r/g14ar9lagwnnq76cekxg27050ggsqys5nmrgkrjm/hall2` |
+| deploy tx | `eFu5NkWpl0i1V8X+2AZjjjXxGloWHtmO3jwvnyyFwFk=` |
+| deploy height | `1868207` |
+| gas used | `76863060` |
+| GPAS | **passed** `2026-12-15T02:49:48Z` (before the final GNOT batch cutoff) |
+| tests | **37 passing** |
+
+## What changed against `hall`
+
+Three properties are now enforced by code, not by prose:
+
+1. **Solvency.** `Spendable() = treasury − StakedTotal() − bonded`. A spend that
+   does not fit inside free money is refused at `Propose()` and checked again at
+   `Execute()`. `Shortfall()` is exposed so a UI must show an under-funded
+   ledger instead of clamping it to zero.
+2. **Delay.** A carried proposal sets `Eta = now + 28_800` blocks (~24h) and
+   `Execute()` refuses before it, so the room gets a window to react.
+3. **Break glass.** `SetGuardian()` seeds a guardian exactly once; afterwards the
+   seat moves only through `ProposeGuardianChange()` + a passed vote + `Execute()`.
+   `Pause()` / `Unpause()` stop payouts and nothing else — the guardian cannot
+   move funds or edit rules.
+
+New tests cover guardian bootstrap-only, pause enforcement on `Execute`, guardian
+rotation through the proposal lifecycle, same-guardian refusal, solvency views,
+spend-beyond-free-money refusal, and the execution-delay gate.
+
+## Live demo state (all `OK!`)
+
+| action | tx hash | height |
+|---|---|---:|
+| `SetGuardian(gnome2)` | `Pb0A2VYxc7Nq6XVpQgxiH1UAgtIpkujVXfWFxIHHt1k=` | 1868345 |
+| `Join()` 1 GNOT | `sLoH4w0HG16IOcaDfuMDn1y6vPw0IRtmGeHeHRXhseE=` | 1868346 |
+| `Donate()` 2 GNOT | `o1a9jJAYSuE6ozsIJKTp+u8IswoLJ1LKDbTCVMWJ6Go=` | 1868347 |
+| `Propose` #1, bond 1 GNOT | `XjGdwI/eoy0tsioeWA19elaK5Nd1M80nlSfJAuIRpW4=` | 1868348 |
+| `Vote(1, true)` | `8qrZZNxb0rkbQLioZ3wUvJONIViX6piLKejIYpjHx4s=` | 1868349 |
+| `Finalize(1)` → passed | `rCzUrc7gRxWTmzRvtgDDvoAW0NRlW8iVREVnDw/EzGY=` | 1868350 |
+
+State after the seed: treasury 4 GNOT (1 staked + 2 donated + 1 bond),
+`Spendable()` 2 GNOT, `Shortfall()` 0, 1 seat, proposal #1 passed with a
+`1 : 0` tally. `Execute(1)` opens at block `1897150` (~2026-12-16 07:50 UTC);
+that payout is deliberately pending, which is the delay doing its job.
+
+## Deploy notes specific to hall2
+
+- 58 KB of source+tests → 76.9 M gas (worst so far) and a corresponding storage
+  deposit; `-gas-wanted 300000000` left comfortable headroom.
+- The package clause must match the new path segment: the directory is `hall2`,
+  so `package hall2` and `module = "gno.land/r/gnome/hall2"` in the repo, with
+  the staging copy rewriting `gnomod.toml` to the exact deploy path.
+- Landing tests required re-funding: several tests written for `hall` propose
+  spend out of staked money, which `hall2` now refuses. Each now donates first.
+  Anything asserting an exact treasury figure was updated for that donation.
+
