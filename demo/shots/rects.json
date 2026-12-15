@@ -1,0 +1,56 @@
+[
+  {
+    "target": "hall",
+    "pageHeight": 2104,
+    "elements": {
+      "strongbox": {
+        "path": "G:\\PROJECT\\gnometavern\\demo\\shots\\hall-strongbox.png",
+        "x": 418.5,
+        "y": 295.6875,
+        "w": 1050,
+        "h": 194.234375
+      },
+      "seats": {
+        "path": "G:\\PROJECT\\gnometavern\\demo\\shots\\hall-seats.png",
+        "x": 395.5,
+        "y": 585.5625,
+        "w": 1096,
+        "h": 162.5625
+      },
+      "proposals": {
+        "path": "G:\\PROJECT\\gnometavern\\demo\\shots\\hall-proposals.png",
+        "x": 395.5,
+        "y": 791.265625,
+        "w": 1096,
+        "h": 139.171875
+      }
+    }
+  },
+  {
+    "target": "civic",
+    "pageHeight": 2504,
+    "elements": {
+      "civic-block": {
+        "path": "G:\\PROJECT\\gnometavern\\demo\\shots\\civic-civic-block.png",
+        "x": 395.5,
+        "y": 466.625,
+        "w": 1096,
+        "h": 658.734375
+      },
+      "seats": {
+        "path": "G:\\PROJECT\\gnometavern\\demo\\shots\\civic-seats.png",
+        "x": 395.5,
+        "y": 1168.5,
+        "w": 1096,
+        "h": 132.75
+      },
+      "proposals": {
+        "path": "G:\\PROJECT\\gnometavern\\demo\\shots\\civic-proposals.png",
+        "x": 395.5,
+        "y": 1344.390625,
+        "w": 1096,
+        "h": 406.171875
+      }
+    }
+  }
+]

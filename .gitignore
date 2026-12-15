@@ -1,0 +1,8 @@
+# demo build intermediates and review artifacts (not source)
+demo/segments/
+demo/qc/
+demo/qc2/
+demo/qc3/
+demo/qc4/
+demo/civic-dom.html
+demo/audio/

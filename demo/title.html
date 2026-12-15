@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  body {
+    background:
+      radial-gradient(1200px 620px at 14% -12%, #1a2a3d 0%, transparent 62%),
+      radial-gradient(980px 480px at 94% -4%, #2a1f16 0%, transparent 58%),
+      #0b0f14;
+    color: #e8eef6;
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    display: grid; place-items: center;
+  }
+  .card { text-align: center; padding: 0 90px; }
+  .sigil {
+    width: 96px; height: 96px; border-radius: 26px; margin: 0 auto 30px;
+    display: grid; place-items: center; font-size: 50px;
+    background: linear-gradient(160deg, #d8a657, #8a5f22);
+    box-shadow: 0 22px 60px -18px #d8a65799;
+  }
+  h1 { font-size: 76px; letter-spacing: -2px; line-height: 1.05; }
+  h1 span { color: #d8a657; }
+  .sub { margin-top: 22px; font-size: 27px; color: #8b9bb0; letter-spacing: .3px; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 10px; margin-top: 38px;
+    border: 1px solid #24303f; background: #121821; border-radius: 99px;
+    padding: 12px 22px; font-size: 19px; color: #c8d3e0;
+  }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #7fb069; box-shadow: 0 0 12px #7fb06999; }
+  code { font-family: ui-monospace, "SF Mono", Menlo, monospace; color: #d8a657; font-size: 17px; }
+  .foot { position: absolute; bottom: 54px; left: 0; right: 0; text-align: center; color: #8b9bb0; font-size: 18px; letter-spacing: .3px; }
+  .foot code { color: #d8a657; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <div class="sigil">🍺</div>
+    <h1>Gnome Tavern <span>Governance</span></h1>
+    <div class="sub">Two treasury realms, live on the Gno.land Onyx testnet</div>
+    <div class="pill"><span class="dot"></span> reading chain state over <code>ABCI</code></div>
+  </div>
+  <div class="foot">Hall · Civic Hall &nbsp;—&nbsp; <code>gno.land/r/g14ar9lagwnnq76cekxg27050ggsqys5nmrgkrjm</code></div>
+</body>
+</html>
