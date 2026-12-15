@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Tavern Hall — Gno.land</title>
+<style>
+  :root {
+    --bg: #0b0f14;
+    --panel: #121821;
+    --panel-2: #182231;
+    --line: #24303f;
+    --ink: #e8eef6;
+    --dim: #8b9bb0;
+    --gold: #d8a657;
+    --gold-soft: #7a5f33;
+    --green: #7fb069;
+    --red: #d16666;
+    --amber: #e0b34a;
+    --radius: 10px;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1100px 520px at 12% -10%, #1a2a3d 0%, transparent 60%),
+      radial-gradient(900px 420px at 92% 0%, #2a1f16 0%, transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  html { scrollbar-gutter: stable; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 72px; }
+
+  header.top {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 18px; flex-wrap: wrap; margin-bottom: 26px;
+  }
+
+  .brand { display: flex; align-items: center; gap: 13px; }
+  .sigil {
+    width: 46px; height: 46px; border-radius: 12px; display: grid; place-items: center;
+    background: linear-gradient(160deg, #d8a657, #8a5f22);
+    color: #1b1206; font-size: 24px; font-weight: 800;
+    box-shadow: 0 6px 22px -8px #d8a65788;
+  }
+  h1 { font-size: 21px; margin: 0; letter-spacing: -0.2px; }
+  .tagline { color: var(--dim); font-size: 13px; margin-top: 2px; }
+
+  .chainbox {
+    border: 1px solid var(--line); background: var(--panel);
+    border-radius: var(--radius); padding: 10px 13px; font-size: 12px; color: var(--dim);
+    display: flex; flex-direction: column; gap: 5px; min-width: 240px;
+  }
+  .chainbox .row { display: flex; justify-content: space-between; gap: 14px; }
+  .chainbox b { color: var(--ink); font-weight: 600; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--green); margin-right: 6px; }
+
+  /* hero */
+  .hero {
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    border-radius: 14px; padding: 22px; margin-bottom: 18px;
+  }
+  .hero-lede { color: var(--dim); font-size: 13.5px; margin: 0 0 18px; max-width: 70ch; }
+
+  .strongbox {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
+    border: 1px solid var(--line); border-radius: 10px;
+    overflow: hidden; background: var(--panel);
+  }
+  .cell { background: var(--panel); padding: 13px 14px; min-width: 0; border-right: 1px solid var(--line); }
+  .cell:last-child { border-right: none; }
+  .cell.span { grid-column: 1 / -1; border-right: none; border-top: 1px solid #d1666640; background: #d1666612; }
+  .cell .k { font-size: 11px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cell .v { font-size: 19px; font-weight: 700; margin-top: 3px; font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .cell .u { font-size: 11px; color: var(--dim); font-weight: 500; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .cell.hero-cell .v { color: var(--gold); font-size: 23px; }
+  .cell .v.neg { color: var(--red); }
+
+  @media (max-width: 620px) {
+    .strongbox { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .cell:nth-child(2n) { border-right: none; }
+  }
+
+  /* under ~380px two columns cannot hold "votes in the room" without
+     ellipsising the label to "votes in the f…", so collapse to one column
+     and let each value keep its full meaning */
+  @media (max-width: 380px) {
+    .strongbox { grid-template-columns: minmax(0, 1fr); }
+    .cell { border-right: none; border-bottom: 1px solid var(--line); }
+    .cell:last-child { border-bottom: none; }
+    .cell .k, .cell .u { white-space: normal; overflow: visible; text-overflow: clip; }
+    .wrap { padding: 20px 14px 60px; }
+    .hero { padding: 16px; }
+    .seats-head .tagline { margin-left: 0; }
+  }
+
+  .note {
+    margin: 11px 0 0; font-size: 11.5px; color: var(--dim); line-height: 1.5;
+  }
+  .note code { color: var(--gold); font-size: 11px; }
+
+  /* seats */
+  .seats-head { display: flex; align-items: center; justify-content: space-between; margin: 26px 0 11px; }
+  h2 { font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim); margin: 0; font-weight: 600; }
+
+  .seats { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 11px; }
+  .seat {
+    border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius);
+    padding: 13px 14px; position: relative; overflow: hidden; min-width: 0;
+  }
+  .seat.delegated { border-color: var(--gold-soft); }
+  .seat .who { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: 12px; color: var(--dim); }
+  .seat .stake { font-size: 17px; font-weight: 700; margin-top: 5px; }
+  .seat .meta { display: flex; gap: 12px; margin-top: 7px; font-size: 11.5px; color: var(--dim); flex-wrap: wrap; }
+  .seat .meta b { color: var(--ink); }
+  .badge {
+    position: absolute; top: 11px; right: 12px; font-size: 10px; letter-spacing: 0.06em;
+    text-transform: uppercase; padding: 2px 7px; border-radius: 99px;
+    background: #d8a65722; color: var(--gold); border: 1px solid #d8a65744;
+  }
+  .power {
+    margin-top: 10px; height: 4px; border-radius: 99px; background: #ffffff10; overflow: hidden;
+  }
+  .power > i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-soft), var(--gold)); }
+
+  /* proposals */
+  .prop {
+    border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius);
+    padding: 15px 16px; margin-bottom: 11px;
+  }
+  .prop-top { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .pill {
+    font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; font-weight: 700;
+    padding: 2.5px 8px; border-radius: 99px; border: 1px solid transparent;
+  }
+  .pill.open { color: var(--amber); background: #e0b34a18; border-color: #e0b34a3a; }
+  .pill.passed { color: var(--green); background: #7fb06918; border-color: #7fb0693a; }
+  .pill.executed { color: #7fb8d1; background: #7fb8d118; border-color: #7fb8d13a; }
+  .pill.rejected, .pill.cancelled { color: var(--red); background: #d1666618; border-color: #d166663a; }
+  .prop h3 { font-size: 15.5px; margin: 0; font-weight: 650; }
+  .prop .num { color: var(--dim); font-size: 12px; font-family: ui-monospace, monospace; }
+  .flow { display: flex; align-items: center; gap: 9px; margin: 12px 0; font-size: 13px; flex-wrap: wrap; }
+  .flow .amt { font-weight: 700; color: var(--gold); }
+  .flow .addr { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--dim); }
+  .flow .arrow { color: var(--gold-soft); }
+
+  .bars { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+  .bar { flex: 1; height: 7px; border-radius: 99px; background: #ffffff10; overflow: hidden; display: flex; }
+  .bar i.y { background: linear-gradient(90deg, #5f8f4f, var(--green)); }
+  .bar i.n { background: #d1666699; }
+  .bars .pct { font-size: 12px; color: var(--dim); font-variant-numeric: tabular-nums; min-width: 74px; text-align: right; }
+
+  .ballots { margin-top: 12px; border-top: 1px dashed var(--line); padding-top: 10px; display: grid; gap: 6px; }
+  .ballot { display: flex; gap: 9px; align-items: baseline; font-size: 12.5px; }
+  .ballot .v { font-weight: 700; }
+  .ballot .v.y { color: var(--green); }
+  .ballot .v.n { color: var(--red); }
+  .ballot .w { font-family: ui-monospace, monospace; font-size: 11px; color: var(--gold); }
+  .ballot .r { color: var(--dim); font-style: italic; }
+
+  .empty {
+    border: 1px dashed var(--line); border-radius: var(--radius); padding: 26px;
+    text-align: center; color: var(--dim); font-size: 13px;
+  }
+
+  footer { margin-top: 30px; padding-top: 15px; border-top: 1px solid var(--line); color: var(--dim); font-size: 12px; display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  footer a { color: var(--gold); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+
+  .skeleton { height: 96px; border-radius: var(--radius); background: linear-gradient(90deg, #121821, #182231, #121821); background-size: 200% 100%; animation: sk 1.3s linear infinite; }
+  @keyframes sk { to { background-position: -200% 0; } }
+  .err { border: 1px solid #d1666644; background: #d1666612; color: #f0b3b3; padding: 14px; border-radius: var(--radius); font-size: 13px; }
+
+  /* realm switch */
+  .realms { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+  .realm-tab {
+    display: flex; align-items: baseline; gap: 7px; text-decoration: none;
+    border: 1px solid var(--line); background: var(--panel); color: var(--dim);
+    padding: 9px 14px; border-radius: 99px; font-size: 13px; transition: .15s;
+  }
+  .realm-tab span { font-size: 11px; opacity: .7; }
+  .realm-tab:hover { border-color: var(--gold-soft); color: var(--ink); }
+  .realm-tab.active { border-color: var(--gold); color: var(--gold); background: #d8a65711; }
+
+  /* preview banner */
+  .preview-banner {
+    border: 1px solid #e0b34a55; background: #e0b34a12; color: #f0d9a3;
+    border-radius: var(--radius); padding: 11px 14px; font-size: 12.5px;
+    margin-bottom: 16px; line-height: 1.5;
+  }
+
+  /* tier ladder */
+  .ladder { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 11px; margin-bottom: 18px; }
+  .rung {
+    border: 1px solid var(--line); background: var(--panel); border-radius: var(--radius);
+    padding: 14px; position: relative;
+  }
+  .rung .tname { font-size: 14px; font-weight: 650; }
+  .rung .tpower { font-size: 30px; font-weight: 800; line-height: 1.05; margin: 7px 0 2px; color: var(--gold); }
+  .rung .tunit { font-size: 11px; color: var(--dim); }
+  .rung .tstake { font-size: 11.5px; color: var(--dim); margin-top: 9px; padding-top: 9px; border-top: 1px dashed var(--line); }
+  .rung .tcount { position: absolute; top: 12px; right: 13px; font-size: 11px; color: var(--dim); }
+
+  /* constitution */
+  .article {
+    border-left: 3px solid var(--gold-soft); padding: 9px 0 9px 13px; margin-bottom: 12px;
+  }
+  .article .aid { font-family: ui-monospace, monospace; font-size: 11.5px; color: var(--gold); }
+  .article .atext { font-size: 13px; color: var(--ink); margin-top: 3px; }
+  .threshold {
+    display: flex; gap: 18px; flex-wrap: wrap; margin-top: 12px; padding: 12px 14px;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel);
+  }
+  .threshold div { font-size: 12px; color: var(--dim); }
+  .threshold b { display: block; font-size: 17px; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  .kind-tag {
+    font-size: 10px; letter-spacing: .06em; text-transform: uppercase;
+    padding: 2px 7px; border-radius: 4px; border: 1px solid var(--line); color: var(--dim);
+  }
+  .kind-tag.amendment { color: #c39bd3; border-color: #c39bd355; background: #c39bd311; }
+
+  /* ---------- polish pass ---------- */
+
+  /* every number in this UI is money or weight: never let digits jitter */
+  .v, .pct, .stake, .tpower, .threshold b, .ballot .w, .seat .stake { font-variant-numeric: tabular-nums; }
+
+  /* keyboard users get a ring that matches the accent, not the browser blue */
+  :focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  a:focus-visible { outline-offset: 3px; }
+
+  /* cards are interactive surfaces: give them a hover state */
+  .prop, .seat, .rung { transition: border-color .16s ease, background-color .16s ease; }
+  .prop:hover, .seat:hover, .rung:hover { border-color: #33465d; }
+
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .prop { transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease; }
+    .prop:hover { transform: translateY(-1px); box-shadow: 0 10px 26px -22px #000; }
+  }
+
+  /* respect a user who asked the OS to stop animating things */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: .001ms !important;
+    }
+  }
+
+  /* threshold line on a tally bar: where the rule actually sits */
+  .bar { position: relative; }
+  .bar .mark {
+    position: absolute; top: -3px; bottom: -3px; width: 2px;
+    background: #ffffff66; border-radius: 2px; pointer-events: none;
+  }
+
+  /* tier ladder: a bar makes 1 vs 3 vs 9 legible without reading numbers */
+  .rung .tbar { margin-top: 10px; height: 6px; border-radius: 99px; background: #ffffff12; overflow: hidden; }
+  .rung .tbar > i { display: block; height: 100%; border-radius: 99px; }
+  .rung.c1 .tbar > i { background: linear-gradient(90deg, #4f6f45, #6f9464); }
+  .rung.c2 .tbar > i { background: linear-gradient(90deg, #2f5e77, #4d8ba8); }
+  .rung.c3 .tbar > i { background: linear-gradient(90deg, #6b4a7a, #a274b8); }
+  .rung .tscale { font-size: 10.5px; color: var(--dim); margin-top: 5px; letter-spacing: .02em; }
+
+  /* the section header must never let its two halves collide */
+  .seats-head { flex-wrap: wrap; gap: 4px 12px; }
+  .seats-head .tagline { margin-left: auto; }
+
+  /* skeleton that matches the real shape instead of one grey slab */
+  .sk-cell { padding: 13px 14px; border-right: 1px solid var(--line); }
+  .sk-line { height: 9px; border-radius: 4px; background: linear-gradient(90deg, #182231, #213043, #182231); background-size: 200% 100%; animation: sk 1.3s linear infinite; }
+  .sk-line.k { width: 45%; height: 7px; margin-bottom: 8px; }
+  .sk-line.v { width: 62%; height: 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="sigil" id="sigil">🍺</div>
+      <div>
+        <h1 id="title">Tavern Hall</h1>
+        <div class="tagline" id="tagline">A GNOT treasury that only moves when the room agrees</div>
+      </div>
+    </div>
+    <div class="chainbox" id="chainbox">
+      <div class="row"><span><span class="dot"></span><span id="c-mode">live chain</span></span><b id="c-height">—</b></div>
+      <div class="row"><span>realm</span><b id="c-pkg" style="font-family:ui-monospace,monospace;font-size:10.5px">—</b></div>
+      <div class="row"><span>updated</span><b id="c-updated">—</b></div>
+    </div>
+  </header>
+
+  <nav class="realms">
+    <a href="?realm=hall" class="realm-tab" id="tab-hall">🍺 Hall <span>treasury · escrow</span></a>
+    <a href="?realm=civic" class="realm-tab" id="tab-civic">⚖️ Civic <span>tiers · constitution</span></a>
+  </nav>
+
+  <section class="hero" id="hero">
+    <p class="hero-lede" id="lede">
+      Members stake GNOT for a seat and one vote per GNOT. Every proposal costs its
+      author a bond: refunded if it carries, kept by the house if it fails. No admin key.
+    </p>
+    <div class="strongbox" id="strongbox">
+      <div class="sk-cell"><div class="sk-line k"></div><div class="sk-line v"></div></div>
+      <div class="sk-cell"><div class="sk-line k"></div><div class="sk-line v"></div></div>
+      <div class="sk-cell"><div class="sk-line k"></div><div class="sk-line v"></div></div>
+      <div class="sk-cell"><div class="sk-line k"></div><div class="sk-line v"></div></div>
+      <div class="sk-cell"><div class="sk-line k"></div><div class="sk-line v"></div></div>
+    </div>
+    <p class="note" id="boxnote"></p>
+  </section>
+
+  <div id="civic-block"></div>
+
+  <div class="seats-head">
+    <h2 id="seats-title">Seating chart</h2>
+    <span class="tagline" id="seats-count"></span>
+  </div>
+  <div class="seats" id="seats"></div>
+
+  <div class="seats-head">
+    <h2 id="board-title">The board</h2>
+    <span class="tagline" id="board-count"></span>
+  </div>
+  <div id="proposals"></div>
+
+  <footer>
+    <div>Reading <b>Gno.land</b> over ABCI · onyx testnet</div>
+    <div><a id="f-link" href="#" target="_blank" rel="noreferrer">open on gnoweb</a></div>
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
